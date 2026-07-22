@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Music Memory App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <h1>Music Memory App</h1>
+        <p>Record patients and the artists they remember.</p>
+      </header>
+
+      <section class="form-section">
+        <h2>Add patient</h2>
+        <form method="POST" action="{{ url_for('index') }}">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required />
+
+          <label for="birth_year">Birth year</label>
+          <input
+            type="number"
+            id="birth_year"
+            name="birth_year"
+            min="1900"
+            max="2026"
+            required
+          />
+
+          <label for="cultural_background">Cultural background</label>
+          <input
+            type="text"
+            id="cultural_background"
+            name="cultural_background"
+            required
+          />
+
+          <label for="remembered_artists">Remembered artists</label>
+          <textarea
+            id="remembered_artists"
+            name="remembered_artists"
+            rows="3"
+            required
+          ></textarea>
+
+          <button type="submit">Save patient</button>
+        </form>
+      </section>
+
+      <section class="list-section">
+        <h2>Patients</h2>
+        {% if patients %}
+        <ul class="patient-list">
+          {% for patient in patients %}
+          <li>
+            <h3>{{ patient.name }}</h3>
+            <p><span>Birth year:</span> {{ patient.birth_year }}</p>
+            <p>
+              <span>Cultural background:</span> {{ patient.cultural_background }}
+            </p>
+            <p>
+              <span>Remembered artists:</span> {{ patient.remembered_artists }}
+            </p>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty">No patients yet. Add one above.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
