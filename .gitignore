@@ -1,6 +1,7 @@
 # ---- Secrets: NEVER commit these ----
 .env
 .env.local
+.env.*
 *.env
 !.env.example
 *.token
@@ -11,18 +12,24 @@ tokens.json
 # ---- Python ----
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
 *.egg-info/
+.Python
 .venv/
 venv/
 env/
-.Python
+ENV/
 
-# ---- Database ----
+# ---- Flask / SQLite ----
+instance/
 *.db
 *.sqlite
 *.sqlite3
 
 # ---- OS / editor ----
 .DS_Store
+Thumbs.db
 .vscode/
 .idea/
+*.swp
