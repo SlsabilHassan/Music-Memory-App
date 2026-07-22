@@ -1,0 +1,28 @@
+# ---- Secrets: NEVER commit these ----
+.env
+.env.local
+*.env
+!.env.example
+*.token
+tokens.json
+.cache
+.spotify_cache
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.Python
+
+# ---- Database ----
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- OS / editor ----
+.DS_Store
+.vscode/
+.idea/
