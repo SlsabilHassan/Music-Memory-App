@@ -63,6 +63,9 @@
             <p>
               <span>Remembered artists:</span> {{ patient.remembered_artists }}
             </p>
+            <a class="button-link" href="{{ url_for('playlist', patient_id=patient.id) }}">
+              Generate playlist →
+            </a>
           </li>
           {% endfor %}
         </ul>

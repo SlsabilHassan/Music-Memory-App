@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playlist for {{ patient.name }} — Music Memory App</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <a class="back-link" href="{{ url_for('index') }}">← All patients</a>
+        <h1>Playlist for {{ patient.name }}</h1>
+        <p>
+          Born {{ patient.birth_year }} ·
+          formative years {{ patient.birth_year + 12 }}–{{ patient.birth_year + 30 }}
+          · remembered artists: {{ patient.remembered_artists }}
+        </p>
+      </header>
+
+      <section class="list-section">
+        <h2>Recommended songs</h2>
+        {% if songs %}
+        <ul class="song-list">
+          {% for song in songs %}
+          <li class="song-card">
+            {% if song.image_url %}
+            <img
+              class="song-art"
+              src="{{ song.image_url }}"
+              alt="Album art for {{ song.title }}"
+            />
+            {% else %}
+            <div class="song-art song-art--placeholder">♪</div>
+            {% endif %}
+
+            <div class="song-info">
+              <div class="song-top">
+                <h3>{{ song.title }}</h3>
+                <span class="score" title="Recommendation score">{{ song.score }}</span>
+              </div>
+              <p class="song-meta">
+                {{ song.artist }}{% if song.release_year %} · {{ song.release_year }}{% endif %}
+              </p>
+              <p class="song-reason">{{ song.reason }}</p>
+              {% if song.spotify_url %}
+              <a class="spotify-link" href="{{ song.spotify_url }}" target="_blank" rel="noopener">
+                Open in Spotify ↗
+              </a>
+              {% endif %}
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty">
+          No recommendations could be generated. Check the API keys or try another patient.
+        </p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

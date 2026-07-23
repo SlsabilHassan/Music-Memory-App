@@ -1,5 +1,9 @@
+import os
+
 from flask import Flask, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+
+from recommendation import recommend_for_patient
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///music_memory.db"
@@ -42,9 +46,17 @@ def index():
     return render_template("index.html", patients=patients)
 
 
+@app.route("/playlist/<int:patient_id>")
+def playlist(patient_id):
+    patient = db.get_or_404(Patient, patient_id)
+    songs = recommend_for_patient(patient, limit=10)
+    return render_template("playlist.html", patient=patient, songs=songs)
+
+
 with app.app_context():
     db.create_all()
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(debug=True, port=port)
