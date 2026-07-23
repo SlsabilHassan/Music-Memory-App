@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Response history — {{ patient.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header>
+        <a
+          class="back-link"
+          href="{{ url_for('playlist', patient_id=patient.id) }}"
+        >
+          ← Back to playlist
+        </a>
+        <h1>Response history</h1>
+        <p>Caregiver reactions recorded for {{ patient.name }}.</p>
+      </header>
+
+      <section class="list-section">
+        <h2>Responses</h2>
+        {% if responses %}
+        <ul class="song-list">
+          {% for response in responses %}
+          <li class="song-card">
+            {% if response.track.image_url %}
+            <img
+              class="song-art"
+              src="{{ response.track.image_url }}"
+              alt="Album art for {{ response.track.title }}"
+            />
+            {% else %}
+            <div class="song-art song-art--placeholder">♪</div>
+            {% endif %}
+
+            <div class="song-info">
+              <div class="song-top">
+                <h3>{{ response.track.title }}</h3>
+                <span class="reaction-badge reaction-{{ response.reaction }}">
+                  {{ response.reaction.replace('_', ' ') }}
+                </span>
+              </div>
+              <p class="song-meta">{{ response.track.artist }}</p>
+              <p class="response-time">
+                {{ response.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+              </p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="empty">No reactions recorded yet.</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>
