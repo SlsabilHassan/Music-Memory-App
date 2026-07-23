@@ -20,7 +20,12 @@ The scoring is a transparent heuristic, NOT machine learning and NOT a medical
 rule — every recommendation carries a human-readable "reason".
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 from services import lastfm_service, spotify_service
+
+# How many API requests to run at once (network calls, so threads help).
+MAX_WORKERS = 8
 
 # ---- Tuning knobs (kept small so we don't fire hundreds of API calls) ----
 SIMILAR_ARTISTS_PER_REMEMBERED = 5   # Last.fm similar artists per remembered artist
@@ -141,33 +146,31 @@ def _build_recommendations(patient, limit, positive_ids, negative_ids):
     target_start, target_end = formative_window(patient.birth_year)
 
     # 1. Discovery: expand remembered artists into similar ones via Last.fm.
+    #    Requests run in parallel; ThreadPoolExecutor.map keeps input order,
+    #    so results are identical to running them one by one — just faster.
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        similar_lists = pool.map(_safe_similar_artists, remembered)
     similar_artists = []
-    for artist in remembered:
-        try:
-            similar_artists.extend(
-                lastfm_service.get_similar_artists(
-                    artist, limit=SIMILAR_ARTISTS_PER_REMEMBERED
-                )
-            )
-        except Exception as exc:  # noqa: BLE001 — skip a bad artist, keep going
-            print(f"[recommendation] Last.fm failed for '{artist}': {exc}")
+    for names in similar_lists:
+        similar_artists.extend(names)
 
     # De-dupe while preserving order; remembered artists stay separate.
     similar_artists = _dedupe_keep_order(similar_artists)
 
-    # 2. Usable tracks: search Spotify for each artist within the year window.
+    # 2. Usable tracks: search Spotify for each artist within the year window
+    #    (also in parallel, order preserved for deterministic de-dupe).
     remembered_lower = [a.lower() for a in remembered]
     similar_lower = [a.lower() for a in similar_artists]
     keywords_lower = [k.lower() for k in keywords]
 
+    all_artists = remembered + similar_artists
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as pool:
+        track_lists = pool.map(
+            lambda a: _safe_search(a, target_start, target_end), all_artists
+        )
+
     candidates = {}  # spotify_id -> track dict (natural de-dupe)
-    for artist in remembered + similar_artists:
-        query = f'artist:"{artist}" year:{target_start}-{target_end}'
-        try:
-            tracks = spotify_service.search_tracks(query, limit=TRACKS_PER_ARTIST)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[recommendation] Spotify search failed for '{artist}': {exc}")
-            continue
+    for tracks in track_lists:
         for track in tracks:
             sid = track.get("spotify_id")
             if sid and sid not in candidates:
@@ -192,6 +195,27 @@ def _build_recommendations(patient, limit, positive_ids, negative_ids):
     # 4. Highest score first; return the top `limit`.
     scored.sort(key=lambda t: t["score"], reverse=True)
     return scored[:limit]
+
+
+def _safe_similar_artists(artist):
+    """Last.fm similar-artist lookup that never raises (returns [] on error)."""
+    try:
+        return lastfm_service.get_similar_artists(
+            artist, limit=SIMILAR_ARTISTS_PER_REMEMBERED
+        )
+    except Exception as exc:  # noqa: BLE001 — skip a bad artist, keep going
+        print(f"[recommendation] Last.fm failed for '{artist}': {exc}")
+        return []
+
+
+def _safe_search(artist, target_start, target_end):
+    """Spotify search that never raises (returns [] on error)."""
+    query = f'artist:"{artist}" year:{target_start}-{target_end}'
+    try:
+        return spotify_service.search_tracks(query, limit=TRACKS_PER_ARTIST)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[recommendation] Spotify search failed for '{artist}': {exc}")
+        return []
 
 
 def _dedupe_keep_order(items):

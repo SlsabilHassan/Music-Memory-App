@@ -13,6 +13,14 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db = SQLAlchemy(app)
 
 ALLOWED_REACTIONS = frozenset({"smiled", "calmer", "no_response", "negative"})
+# Which reactions count as positive/negative when scoring future playlists.
+POSITIVE_REACTIONS = frozenset({"smiled", "calmer"})
+NEGATIVE_REACTIONS = frozenset({"negative"})
+
+# Cache the generated playlist per patient so revisiting the page is instant
+# (each playlist costs ~15 live API calls). Cleared whenever that patient gets
+# a new reaction, so the feedback-based scoring always stays current.
+_playlist_cache = {}
 
 
 class Patient(db.Model):
@@ -83,8 +91,34 @@ def index():
 @app.route("/playlist/<int:patient_id>")
 def playlist(patient_id):
     patient = db.get_or_404(Patient, patient_id)
-    songs = recommend_for_patient(patient, limit=10)
+    songs = _playlist_cache.get(patient_id)
+    if songs is None:
+        positive_ids, negative_ids = past_reaction_ids(patient_id)
+        songs = recommend_for_patient(
+            patient, limit=10, positive_ids=positive_ids, negative_ids=negative_ids
+        )
+        _playlist_cache[patient_id] = songs
     return render_template("playlist.html", patient=patient, songs=songs)
+
+
+def past_reaction_ids(patient_id):
+    """
+    Return (positive_ids, negative_ids) as sets of Spotify track IDs the
+    caregiver has already reacted to for this patient. These let the
+    recommendation engine bump previously-liked songs up and push
+    previously-disliked songs down. A track's most recent reaction wins.
+    """
+    rows = (
+        db.session.query(Track.spotify_id, Response.reaction)
+        .join(Response, Response.track_id == Track.id)
+        .filter(Response.patient_id == patient_id)
+        .order_by(Response.created_at.asc())
+        .all()
+    )
+    latest = {spotify_id: reaction for spotify_id, reaction in rows}
+    positive_ids = {sid for sid, r in latest.items() if r in POSITIVE_REACTIONS}
+    negative_ids = {sid for sid, r in latest.items() if r in NEGATIVE_REACTIONS}
+    return positive_ids, negative_ids
 
 
 @app.route("/playlist/<int:patient_id>/react", methods=["POST"])
@@ -126,6 +160,8 @@ def react(patient_id):
     )
     db.session.add(response)
     db.session.commit()
+    # New reaction changes the scoring, so drop the cached playlist.
+    _playlist_cache.pop(patient_id, None)
     return redirect(url_for("playlist", patient_id=patient.id))
 
 
