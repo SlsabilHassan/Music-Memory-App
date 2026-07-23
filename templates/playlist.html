@@ -16,6 +16,12 @@
           formative years {{ patient.birth_year + 12 }}–{{ patient.birth_year + 30 }}
           · remembered artists: {{ patient.remembered_artists }}
         </p>
+        <a
+          class="button-link"
+          href="{{ url_for('response_history', patient_id=patient.id) }}"
+        >
+          View response history →
+        </a>
       </header>
 
       <section class="list-section">
@@ -48,6 +54,40 @@
                 Open in Spotify ↗
               </a>
               {% endif %}
+
+              <form
+                class="reaction-form"
+                method="POST"
+                action="{{ url_for('react', patient_id=patient.id) }}"
+              >
+                <input type="hidden" name="spotify_id" value="{{ song.spotify_id or '' }}" />
+                <input type="hidden" name="title" value="{{ song.title or '' }}" />
+                <input type="hidden" name="artist" value="{{ song.artist or '' }}" />
+                <input
+                  type="hidden"
+                  name="release_year"
+                  value="{{ song.release_year or '' }}"
+                />
+                <input type="hidden" name="image_url" value="{{ song.image_url or '' }}" />
+                <input
+                  type="hidden"
+                  name="spotify_url"
+                  value="{{ song.spotify_url or '' }}"
+                />
+                <button type="submit" name="reaction" value="smiled">Smiled</button>
+                <button type="submit" name="reaction" value="calmer">Calmer</button>
+                <button type="submit" name="reaction" value="no_response">
+                  No response
+                </button>
+                <button
+                  type="submit"
+                  name="reaction"
+                  value="negative"
+                  class="reaction-negative"
+                >
+                  Negative
+                </button>
+              </form>
             </div>
           </li>
           {% endfor %}
