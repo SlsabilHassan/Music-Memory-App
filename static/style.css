@@ -313,3 +313,51 @@ button:hover {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* ---- Similar songs dropdown ---- */
+.similar-toggle {
+  margin-top: 0.85rem;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.similar-toggle:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  filter: none;
+}
+
+.similar-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.similar-panel {
+  margin-top: 0.85rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.similar-song-list {
+  gap: 0.75rem;
+}
+
+.similar-song-card {
+  padding: 0.75rem 0;
+}
+
+.similar-song-card:first-child {
+  padding-top: 0;
+}
+
+.similar-song-card .song-art {
+  width: 52px;
+  height: 52px;
+}

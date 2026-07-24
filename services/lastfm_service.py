@@ -51,3 +51,33 @@ def get_top_tracks(artist, limit=10):
     )
     tracks = data.get("toptracks", {}).get("track", [])
     return [t["name"] for t in tracks]
+
+
+def get_similar_tracks(artist, track, limit=10):
+    """
+    Return similar tracks from Last.fm as dicts with title and artist.
+
+    Uses track.getSimilar (API key only — no user session).
+    """
+    data = _get(
+        {
+            "method": "track.getSimilar",
+            "artist": artist,
+            "track": track,
+            "limit": limit,
+        }
+    )
+    tracks = data.get("similartracks", {}).get("track", [])
+    if isinstance(tracks, dict):
+        tracks = [tracks]
+
+    results = []
+    for t in tracks:
+        title = t.get("name")
+        artist_info = t.get("artist") or {}
+        artist_name = (
+            artist_info.get("name") if isinstance(artist_info, dict) else artist_info
+        )
+        if title and artist_name:
+            results.append({"title": title, "artist": artist_name})
+    return results

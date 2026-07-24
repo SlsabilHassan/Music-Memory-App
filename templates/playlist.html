@@ -88,6 +88,19 @@
                   Negative
                 </button>
               </form>
+
+              <button
+                type="button"
+                class="similar-toggle"
+                data-spotify-id="{{ song.spotify_id or '' }}"
+                data-title="{{ song.title or '' }}"
+                data-artist="{{ song.artist or '' }}"
+                data-url="{{ url_for('similar_songs', patient_id=patient.id) }}"
+                aria-expanded="false"
+              >
+                Show 5 similar songs
+              </button>
+              <div class="similar-panel" hidden></div>
             </div>
           </li>
           {% endfor %}
@@ -99,5 +112,61 @@
         {% endif %}
       </section>
     </main>
+
+    <script>
+      (function () {
+        const cache = new Map();
+
+        document.querySelectorAll(".similar-toggle").forEach(function (button) {
+          const panel = button.nextElementSibling;
+
+          button.addEventListener("click", async function () {
+            const open = button.getAttribute("aria-expanded") === "true";
+            if (open) {
+              panel.hidden = true;
+              button.setAttribute("aria-expanded", "false");
+              button.textContent = "Show 5 similar songs";
+              return;
+            }
+
+            const spotifyId = button.dataset.spotifyId || "";
+            const cacheKey = spotifyId || button.dataset.title + "|" + button.dataset.artist;
+
+            panel.hidden = false;
+            button.setAttribute("aria-expanded", "true");
+            button.textContent = "Hide similar songs";
+
+            if (cache.has(cacheKey)) {
+              panel.innerHTML = cache.get(cacheKey);
+              return;
+            }
+
+            panel.innerHTML = '<p class="empty">Loading similar songs…</p>';
+            button.disabled = true;
+
+            const params = new URLSearchParams({
+              artist: button.dataset.artist || "",
+              title: button.dataset.title || "",
+              spotify_id: spotifyId,
+            });
+
+            try {
+              const response = await fetch(button.dataset.url + "?" + params.toString());
+              if (!response.ok) {
+                throw new Error("Request failed");
+              }
+              const html = await response.text();
+              cache.set(cacheKey, html);
+              panel.innerHTML = html;
+            } catch (err) {
+              panel.innerHTML =
+                '<p class="empty">Could not load similar songs. Try again.</p>';
+            } finally {
+              button.disabled = false;
+            }
+          });
+        });
+      })();
+    </script>
   </body>
 </html>

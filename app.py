@@ -5,6 +5,7 @@ from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 from recommendation import recommend_for_patient
+from similar_songs import find_similar_songs
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///music_memory.db"
@@ -119,6 +120,24 @@ def past_reaction_ids(patient_id):
     positive_ids = {sid for sid, r in latest.items() if r in POSITIVE_REACTIONS}
     negative_ids = {sid for sid, r in latest.items() if r in NEGATIVE_REACTIONS}
     return positive_ids, negative_ids
+
+
+@app.route("/playlist/<int:patient_id>/similar")
+def similar_songs(patient_id):
+    patient = db.get_or_404(Patient, patient_id)
+    artist = request.args.get("artist", "").strip()
+    title = request.args.get("title", "").strip()
+    spotify_id = request.args.get("spotify_id", "").strip()
+    if not artist or not title:
+        abort(400, description="Missing seed song metadata.")
+
+    songs = find_similar_songs(artist, title, spotify_id, limit=5)
+    return render_template(
+        "similar_songs_partial.html",
+        patient=patient,
+        songs=songs,
+        seed_title=title,
+    )
 
 
 @app.route("/playlist/<int:patient_id>/react", methods=["POST"])

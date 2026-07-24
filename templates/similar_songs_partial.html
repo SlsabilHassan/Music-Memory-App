@@ -1,0 +1,61 @@
+{% if songs %}
+<ul class="song-list similar-song-list">
+  {% for song in songs %}
+  <li class="song-card similar-song-card">
+    {% if song.image_url %}
+    <img
+      class="song-art"
+      src="{{ song.image_url }}"
+      alt="Album art for {{ song.title }}"
+    />
+    {% else %}
+    <div class="song-art song-art--placeholder">♪</div>
+    {% endif %}
+
+    <div class="song-info">
+      <div class="song-top">
+        <h3>{{ song.title }}</h3>
+      </div>
+      <p class="song-meta">
+        {{ song.artist }}{% if song.release_year %} · {{ song.release_year }}{% endif %}
+      </p>
+      {% if song.spotify_url %}
+      <a class="spotify-link" href="{{ song.spotify_url }}" target="_blank" rel="noopener">
+        Open in Spotify ↗
+      </a>
+      {% endif %}
+
+      <form
+        class="reaction-form"
+        method="POST"
+        action="{{ url_for('react', patient_id=patient.id) }}"
+      >
+        <input type="hidden" name="spotify_id" value="{{ song.spotify_id or '' }}" />
+        <input type="hidden" name="title" value="{{ song.title or '' }}" />
+        <input type="hidden" name="artist" value="{{ song.artist or '' }}" />
+        <input
+          type="hidden"
+          name="release_year"
+          value="{{ song.release_year or '' }}"
+        />
+        <input type="hidden" name="image_url" value="{{ song.image_url or '' }}" />
+        <input type="hidden" name="spotify_url" value="{{ song.spotify_url or '' }}" />
+        <button type="submit" name="reaction" value="smiled">Smiled</button>
+        <button type="submit" name="reaction" value="calmer">Calmer</button>
+        <button type="submit" name="reaction" value="no_response">No response</button>
+        <button
+          type="submit"
+          name="reaction"
+          value="negative"
+          class="reaction-negative"
+        >
+          Negative
+        </button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No similar songs found for this track.</p>
+{% endif %}
