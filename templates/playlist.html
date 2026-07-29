@@ -113,9 +113,25 @@
       </section>
     </main>
 
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
     <script>
       (function () {
         const cache = new Map();
+
+        // Shimmering placeholder rows shown while similar songs load.
+        function skeletonRows(count) {
+          let html = "";
+          for (let i = 0; i < count; i++) {
+            html +=
+              '<div class="skeleton-row">' +
+              '<div class="skeleton skeleton-art"></div>' +
+              '<div class="skeleton-lines">' +
+              '<div class="skeleton skeleton-line skeleton-line--title"></div>' +
+              '<div class="skeleton skeleton-line skeleton-line--meta"></div>' +
+              "</div></div>";
+          }
+          return html;
+        }
 
         document.querySelectorAll(".similar-toggle").forEach(function (button) {
           const panel = button.nextElementSibling;
@@ -141,7 +157,7 @@
               return;
             }
 
-            panel.innerHTML = '<p class="empty">Loading similar songs…</p>';
+            panel.innerHTML = skeletonRows(3);
             button.disabled = true;
 
             const params = new URLSearchParams({

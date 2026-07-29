@@ -1,11 +1,31 @@
+/* ============================================================
+   Memory Map — monochrome editorial theme
+   Near-monochrome palette, soft diffused shadows, no borders.
+   Hierarchy comes from weight and size, never hue.
+   ============================================================ */
+
 :root {
-  --bg: #f6f3ee;
-  --surface: #fffdf9;
-  --ink: #1f1a17;
-  --muted: #6b625b;
-  --accent: #2f5d50;
-  --border: #ddd4c8;
-  --shadow: 0 10px 30px rgba(31, 26, 23, 0.08);
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface-sunken: #f2f3f5;
+
+  --ink: #0a0a0a;
+  --ink-soft: #1a1a1a;
+  --muted: #8a8f98;
+  --muted-strong: #5c6169;
+  --hairline: rgba(10, 10, 10, 0.07);
+
+  --accent: #0a0a0a;
+
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04),
+    0 10px 28px rgba(16, 24, 40, 0.06);
+  --shadow-art: 0 4px 14px rgba(16, 24, 40, 0.14);
+  --shadow-lift: 0 2px 4px rgba(16, 24, 40, 0.05),
+    0 16px 36px rgba(16, 24, 40, 0.1);
+
+  --radius-card: 22px;
+  --radius-inner: 14px;
+  --radius-art: 10px;
 }
 
 * {
@@ -14,60 +34,86 @@
 
 body {
   margin: 0;
-  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
   color: var(--ink);
-  background:
-    radial-gradient(circle at top left, rgba(47, 93, 80, 0.12), transparent 40%),
-    linear-gradient(180deg, #efe8de 0%, var(--bg) 45%, #ebe4da 100%);
+  background: var(--bg);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .container {
-  width: min(720px, calc(100% - 2rem));
+  width: min(760px, calc(100% - 2.5rem));
   margin: 0 auto;
-  padding: 3rem 0 4rem;
+  padding: 4.5rem 0 6rem;
 }
 
+/* ---- Header ------------------------------------------------ */
 header {
-  margin-bottom: 2rem;
+  margin-bottom: 2.75rem;
 }
 
 header h1 {
-  margin: 0 0 0.4rem;
-  font-size: clamp(2rem, 5vw, 3rem);
-  letter-spacing: -0.02em;
+  margin: 0 0 0.5rem;
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ink);
 }
 
-header p,
+header p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
 .empty {
   color: var(--muted);
+  font-size: 0.9375rem;
 }
 
+/* ---- Cards ------------------------------------------------- */
 section {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 1.5rem;
-  box-shadow: var(--shadow);
+  border: none;
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  box-shadow: var(--shadow-card);
 }
 
 .form-section {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 h2 {
-  margin: 0 0 1rem;
-  font-size: 1.25rem;
+  margin: 0 0 1.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
+/* ---- Forms ------------------------------------------------- */
 form {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.35rem;
 }
 
 label {
-  font-size: 0.95rem;
-  color: var(--muted);
+  margin-top: 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted-strong);
+}
+
+label:first-of-type {
+  margin-top: 0;
 }
 
 input,
@@ -79,39 +125,68 @@ button {
 input,
 textarea {
   width: 100%;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
+  padding: 0.8rem 0.95rem;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: var(--surface-sunken);
   color: var(--ink);
+  transition: box-shadow 0.15s ease, background 0.15s ease;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  background: var(--surface);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* ---- Primary button ---------------------------------------- */
 button {
-  margin-top: 0.5rem;
+  margin-top: 1.5rem;
   width: fit-content;
-  padding: 0.75rem 1.25rem;
+  padding: 0.8rem 1.5rem;
   border: none;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, opacity 0.15s ease;
 }
 
 button:hover {
-  filter: brightness(1.05);
+  filter: none;
+  opacity: 0.88;
+  transform: translateY(-1px);
 }
 
+button:active {
+  transform: translateY(0);
+}
+
+/* ---- Patient list ------------------------------------------ */
 .patient-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 0;
 }
 
 .patient-list li {
-  padding: 1rem 0;
-  border-top: 1px solid var(--border);
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .patient-list li:first-child {
@@ -120,59 +195,71 @@ button:hover {
 }
 
 .patient-list h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .patient-list p {
-  margin: 0.25rem 0;
+  margin: 0.2rem 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
 }
 
 .patient-list span {
   color: var(--muted);
 }
 
-/* ---- Buttons / links ---- */
+/* ---- Links / secondary buttons ----------------------------- */
 .button-link {
   display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.5rem 1rem;
+  margin-top: 1.1rem;
+  padding: 0.6rem 1.2rem;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: opacity 0.15s ease, transform 0.12s ease;
 }
 
 .button-link:hover {
-  filter: brightness(1.05);
+  filter: none;
+  opacity: 0.88;
+  transform: translateY(-1px);
 }
 
 .back-link {
   display: inline-block;
-  margin-bottom: 0.75rem;
-  color: var(--accent);
+  margin-bottom: 1.25rem;
+  color: var(--muted);
   text-decoration: none;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.15s ease;
 }
 
 .back-link:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  color: var(--ink);
 }
 
-/* ---- Song cards ---- */
+/* ---- Song rows --------------------------------------------- */
 .song-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1rem;
+  gap: 0;
 }
 
 .song-card {
   display: flex;
-  gap: 1rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--border);
+  gap: 1.1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .song-card:first-child {
@@ -181,21 +268,23 @@ button:hover {
 }
 
 .song-art {
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
+  width: 68px;
+  height: 68px;
+  border-radius: var(--radius-art);
   object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--border);
+  border: none;
+  box-shadow: var(--shadow-art);
 }
 
 .song-art--placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   color: var(--muted);
-  background: var(--bg);
+  background: var(--surface-sunken);
+  box-shadow: none;
 }
 
 .song-info {
@@ -205,152 +294,196 @@ button:hover {
 
 .song-top {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
+/* Line 1: title — medium weight, pure black */
 .song-top h3 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
 }
 
+/* Line 2: artist · year — small, light gray */
+.song-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.song-reason {
+  margin: 0.7rem 0 0.65rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted-strong);
+}
+
+/* Score — the one solid black mark */
 .score {
   flex-shrink: 0;
-  min-width: 1.75rem;
-  height: 1.75rem;
-  padding: 0 0.4rem;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.45rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
-  font-size: 0.85rem;
-}
-
-.song-meta {
-  margin: 0.2rem 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.song-reason {
-  margin: 0.35rem 0 0.5rem;
-  font-size: 0.95rem;
-  line-height: 1.4;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .spotify-link {
-  color: var(--accent);
+  display: inline-block;
+  color: var(--muted-strong);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: color 0.15s ease;
 }
 
 .spotify-link:hover {
-  text-decoration: underline;
+  text-decoration: none;
+  color: var(--ink);
 }
 
-/* ---- Reaction form ---- */
+/* ---- Reaction buttons -------------------------------------- */
 .reaction-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
 }
 
 .reaction-form button {
   margin-top: 0;
-  padding: 0.45rem 0.9rem;
-  font-size: 0.85rem;
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
+  padding: 0.4rem 0.85rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background: var(--surface-sunken);
+  color: var(--muted-strong);
+  border: none;
+  border-radius: 999px;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .reaction-form button:hover {
   background: var(--accent);
   color: #fff;
-  filter: none;
+  opacity: 1;
+  transform: translateY(-1px);
 }
 
+/* Negative reads as "outlined" rather than filled — differentiated by
+   value and weight instead of hue, so the palette stays monochrome. */
 .reaction-form .reaction-negative {
-  color: #8a3b32;
-  border-color: #8a3b32;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.16);
 }
 
 .reaction-form .reaction-negative:hover {
-  background: #8a3b32;
+  background: var(--ink-soft);
   color: #fff;
+  box-shadow: none;
 }
 
+/* ---- Reaction badges (history) ----------------------------- */
+/* Distinguished by value, not hue: filled = positive, outline = negative */
 .reaction-badge {
   flex-shrink: 0;
-  padding: 0.25rem 0.7rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.8rem;
-  text-transform: capitalize;
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--border);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--surface-sunken);
+  color: var(--muted-strong);
+  border: none;
 }
 
 .reaction-smiled,
 .reaction-calmer {
-  background: rgba(47, 93, 80, 0.12);
-  color: var(--accent);
-  border-color: rgba(47, 93, 80, 0.3);
+  background: var(--accent);
+  color: #fff;
+  border: none;
 }
 
 .reaction-negative {
-  background: rgba(138, 59, 50, 0.1);
-  color: #8a3b32;
-  border-color: rgba(138, 59, 50, 0.3);
+  background: transparent;
+  color: var(--muted-strong);
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.22);
+  border: none;
+}
+
+.reaction-no_response {
+  background: var(--surface-sunken);
+  color: var(--muted);
 }
 
 .response-time {
-  margin: 0.35rem 0 0;
+  margin: 0.3rem 0 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-/* ---- Similar songs dropdown ---- */
+/* ---- Similar songs dropdown -------------------------------- */
 .similar-toggle {
-  margin-top: 0.85rem;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.85rem;
+  margin-top: 0.9rem;
+  padding: 0.4rem 0.95rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--border);
+  color: var(--muted-strong);
+  border: none;
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.16);
   border-radius: 999px;
   cursor: pointer;
+  transition: box-shadow 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .similar-toggle:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-  filter: none;
+  box-shadow: inset 0 0 0 1px var(--ink);
+  color: var(--ink);
+  background: transparent;
+  opacity: 1;
+  transform: translateY(-1px);
 }
 
 .similar-toggle:disabled {
-  opacity: 0.6;
+  opacity: 0.45;
   cursor: wait;
+  transform: none;
 }
 
 .similar-panel {
-  margin-top: 0.85rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--bg);
+  margin-top: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: var(--surface-sunken);
 }
 
 .similar-song-list {
-  gap: 0.75rem;
+  gap: 0;
 }
 
 .similar-song-card {
-  padding: 0.75rem 0;
+  padding: 1rem 0;
+  border-top-color: rgba(10, 10, 10, 0.06);
 }
 
 .similar-song-card:first-child {
@@ -360,4 +493,245 @@ button:hover {
 .similar-song-card .song-art {
   width: 52px;
   height: 52px;
+  box-shadow: 0 3px 10px rgba(16, 24, 40, 0.12);
+}
+
+.similar-song-card .song-top h3 {
+  font-size: 0.9375rem;
+}
+
+.similar-song-card .reaction-form button {
+  background: var(--surface);
+}
+
+.similar-song-card .reaction-form button:hover {
+  background: var(--accent);
+}
+
+/* ============================================================
+   Loading & motion
+   ============================================================ */
+
+/* ---- Top progress bar (injected by app.js) ----------------- */
+.page-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: var(--ink);
+  border-radius: 0 2px 2px 0;
+  z-index: 9999;
+  opacity: 0;
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.page-progress.is-active {
+  opacity: 1;
+}
+
+/* ---- Spinner ----------------------------------------------- */
+.spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  vertical-align: -0.1em;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: spin 0.62s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- Loading buttons / links ------------------------------- */
+.is-loading {
+  pointer-events: none;
+  opacity: 0.72;
+  transform: none !important;
+}
+
+/* Siblings of the pressed button: visually inert, but never `disabled`,
+   so the submitted form payload is unaffected. */
+.is-dimmed {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.btn-loading-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+/* ---- Skeleton placeholders --------------------------------- */
+.skeleton {
+  background-color: rgba(10, 10, 10, 0.06);
+  background-image: linear-gradient(
+    90deg,
+    rgba(10, 10, 10, 0) 0%,
+    rgba(10, 10, 10, 0.06) 50%,
+    rgba(10, 10, 10, 0) 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 150% 0;
+  }
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(10, 10, 10, 0.06);
+}
+
+.skeleton-row:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.skeleton-art {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-art);
+  flex-shrink: 0;
+}
+
+.skeleton-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.skeleton-line {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.skeleton-line--title {
+  width: 58%;
+}
+
+.skeleton-line--meta {
+  width: 34%;
+}
+
+/* ---- Entrance motion --------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  section {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  header {
+    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .song-card,
+  .patient-list li {
+    animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .song-card:nth-child(1),
+  .patient-list li:nth-child(1) {
+    animation-delay: 0.03s;
+  }
+  .song-card:nth-child(2),
+  .patient-list li:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  .song-card:nth-child(3),
+  .patient-list li:nth-child(3) {
+    animation-delay: 0.09s;
+  }
+  .song-card:nth-child(4),
+  .patient-list li:nth-child(4) {
+    animation-delay: 0.12s;
+  }
+  .song-card:nth-child(5),
+  .patient-list li:nth-child(5) {
+    animation-delay: 0.15s;
+  }
+  .song-card:nth-child(6) {
+    animation-delay: 0.18s;
+  }
+  .song-card:nth-child(7) {
+    animation-delay: 0.21s;
+  }
+  .song-card:nth-child(8) {
+    animation-delay: 0.24s;
+  }
+  .song-card:nth-child(9) {
+    animation-delay: 0.27s;
+  }
+  .song-card:nth-child(10) {
+    animation-delay: 0.3s;
+  }
+
+  .similar-panel {
+    animation: expand 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes expand {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Art lifts slightly on row hover */
+@media (hover: hover) {
+  .song-art {
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease;
+  }
+
+  .song-card:hover .song-art {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .spinner {
+    animation-duration: 0.8s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
