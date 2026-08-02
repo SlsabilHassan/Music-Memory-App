@@ -1,4 +1,5 @@
 # Memory Map
+**Built by: Slsabil Hassan & Edomias Zerihun**
 
 **A music memory tool for dementia care.**
 
@@ -252,11 +253,3 @@ We'd rather name these than hide them:
 morning) · multiple caregiver accounts · exportable care reports · saving playlists
 directly to a Spotify account.
 
----
-
-## Team
-
-| | Role |
-|---|---|
-| **Slsabil Hassan** | API integrations, recommendation engine, feedback loop, performance, tests |
-| **Edomias Zerihun** | Flask application, database models, UI and templates, similar-songs feature |
